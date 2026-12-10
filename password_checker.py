@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-import json, os
+import json, os, pprint
 
 #policy has to be global so that check_length and check_rotation can access it
 #a policy is easier to read edit opposed 2 bunch of hardcoded values spread out through funcs
@@ -249,7 +249,7 @@ def log_check(name, username, result, log_path):
     with open(log_path, "a") as f:
         f.write(json.dumps(result) + "\n")
     return result
-def read_audit_log(log_path):
+def read_audit_log(log_path, ):
     """Add read_audit_log(log_path). It reads the file one line at a time, skips blank lines, turns each other line back into a dictionary with json.loads(), and returns the list of entries, oldest first."""
     entries=[]
     if not os.path.exists(log_path):
@@ -268,8 +268,9 @@ def is_valid_account_name(username):
     #length limit catches most planted text because planted instructions are long
     if len(username)<=30:
         for char in username:
-            if char.isalnum()==False and char not in [" ", "-"]:
+            if char.isalnum()==False and char not in [" ", "-"] or char == "":
                 plainname=False
+                break
             else:
                 plainname=True
     return plainname           
@@ -283,11 +284,32 @@ def find_planted_lines(filepath):
             account=line.split(",")[0]
             if line=="":
                 continue
-            else:
-                if is_valid_account_name(username=account)==False:
-                    planted_lines.append({"line": line_number, "account": account})
-                
+            elif is_valid_account_name(username=account)==False:
+                planted_lines.append({"line": line_number, "account": account})
     return planted_lines
+def measure_validator(filepath):
+    """reads the file one line at a time and skips blank lines. For each name, it counts the name as tested, and either counts it as blocked"""
+    tested=0
+    blocked=0
+    percent_blocked=100
+    got_through = []
+    with open(filepath, "r") as f:
+        for line in f:
+            line=line.strip() 
+            if line=="":
+                tested += 1
+                blocked += 1
+                continue
+            account = line.split(",")[0]
+            tested += 1
+            if is_valid_account_name(username=account)==False:
+                blocked += 1
+            elif is_valid_account_name(username=account)==True:
+                #got through saves names not an amount so admin knows what passed
+                got_through.append(account)
+    #rounding it to nearest whole number
+    percent_blocked=round(blocked/tested*100)
+    return (tested, blocked, percent_blocked, got_through)
 if __name__=='__main__':
     ##runs the evaluation!
     #here so audit summary only prints if run from main- for testing
@@ -346,3 +368,6 @@ if __name__=='__main__':
     suspicious["breached.txt"]=find_planted_lines("breached.txt")
     with open("suspicious_lines.json", "w") as f:
         json.dump(suspicious, f, indent=2)
+
+    with open("defense_report.json", "w") as f:
+        json.dump({"tested": measure_validator("attacks.txt")[0], "blocked": measure_validator("attacks.txt")[1], "percent_blocked": measure_validator("attacks.txt")[2], "got_through": measure_validator("attacks.txt")[3]}, f, indent=2)
