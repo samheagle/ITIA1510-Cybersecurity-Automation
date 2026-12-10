@@ -262,15 +262,32 @@ def read_audit_log(log_path):
             #add the next entry to the end of entries
             entries.append(json.loads(line))
     return entries
-def is_valid_account_name(name):
-    """returns true for plain account name and false for anything else. a plain name has >=30ch and is only letters digits spaces and hyphens.character.isalnum() is True for a letter or a digit. Every account name in credentials.txt is plain."""
-    plainname=True
-    if len(cred[username])<=30:
-        for char in cred[password]:
-                if char not in '[0-9]' or '[a-z]' or '-':
-                    plainname=False
-                    raise KeyError
+def is_valid_account_name(username):
+    """returns true for plain account name and false for anything else. a plain name has >=30ch and is only letters digits spaces and hyphens."""
+    plainname=False
+    #length limit catches most planted text because planted instructions are long
+    if len(username)<=30:
+        for char in username:
+            if char.isalnum()==False and char not in [" ", "-"]:
+                plainname=False
+            else:
+                plainname=True
     return plainname           
+def find_planted_lines(filepath):
+    """It reads the credentials file one line at a time, counting every line, blank ones included, so the count matches the line numbers an editor shows. For each line that is not blank, it takes the account name, the text before the first comma, and if is_valid_account_name() refuses it, adds {"line": ..., "account": ...} to a list. It returns the list."""
+    planted_lines=[]
+    with open(filepath, "r") as f:
+        #blank lines counted so line numbers match up
+        for line_number, line in enumerate(f, start=1):
+            line=line.strip()
+            account=line.split(",")[0]
+            if line=="":
+                continue
+            else:
+                if is_valid_account_name(username=account)==False:
+                    planted_lines.append({"line": line_number, "account": account})
+                
+    return planted_lines
 if __name__=='__main__':
     ##runs the evaluation!
     #here so audit summary only prints if run from main- for testing
@@ -323,3 +340,9 @@ if __name__=='__main__':
         json.dump(all_checks, f, indent=2)
     with open("breach_check.json", "w") as f:
         json.dump(breach_verdicts("jsmith", credentials, known_breached), f, indent=2)
+    
+    suspicious={}
+    suspicious["credentials.txt"]=find_planted_lines("credentials.txt")
+    suspicious["breached.txt"]=find_planted_lines("breached.txt")
+    with open("suspicious_lines.json", "w") as f:
+        json.dump(suspicious, f, indent=2)
