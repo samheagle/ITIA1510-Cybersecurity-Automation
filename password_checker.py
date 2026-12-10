@@ -15,7 +15,7 @@ policy = {
 }
 
 CHECK_NAMES=["check_breach", "check_length", "check_rotation"]
-AUDIT_LOG="audit_log.json1"
+AUDIT_LOG="audit_log.jsonl"
 
 def load_breached(filepath):
     """Read the breached password file. Returns a list of password strings."""
@@ -69,7 +69,7 @@ def check_digit(password):
     digit_verdict="NO"
     #checks each char is digit/not digit
     for char in password:
-        if char in '[0-9]':
+        if char in '0123456789':
             has_digit=True
             digit_verdict="YES"
     return digit_verdict, has_digit
@@ -227,7 +227,7 @@ def rotation_verdicts(username, credentials, known_breached):
         if cred["username"]==username:
             rotation_months=cred["rotation_interval"]
             rotation_ok=check_rotation(rotation_months, policy)
-            accounts.append({"account": cred["account"], "rotation_ok": rotation_ok[0]})
+            accounts.append({"account": cred["account"], "rotation_ok": rotation_ok[0], "rotation_months": rotation_months})
     return {"username": username, "accounts": accounts}
 def run_check(name, username, credentials, known_breached):
     """Runs a specific check for a given username and returns the results."""
@@ -257,7 +257,7 @@ def read_audit_log(log_path):
     with open(log_path, "r") as f:
         for line in f:
             line=line.strip()
-            if line==" ":
+            if line=="":
                 continue
             #add the next entry to the end of entries
             entries.append(json.loads(line))
@@ -321,3 +321,5 @@ if __name__=='__main__':
         all_checks[check_name]=run_check(check_name, "jsmith", credentials, known_breached)
     with open("all_checks.json", "w") as f:
         json.dump(all_checks, f, indent=2)
+    with open("breach_check.json", "w") as f:
+        json.dump(breach_verdicts("jsmith", credentials, known_breached), f, indent=2)

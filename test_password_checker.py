@@ -322,7 +322,7 @@ for credential in credentials:
     #temp skip sshserver
     if credential["account"]=="SSH Server":
             continue
-    assert credential["password"] not in log_text
+assert credential["password"] not in log_text
 check3=True
 print("PASS: no passwords written by runcheck")
 

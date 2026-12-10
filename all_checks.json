@@ -54,23 +54,28 @@
     "accounts": [
       {
         "account": "Gmail",
-        "rotation_ok": true
+        "rotation_ok": true,
+        "rotation_months": 12
       },
       {
         "account": "SSH Server",
-        "rotation_ok": false
+        "rotation_ok": false,
+        "rotation_months": 24
       },
       {
         "account": "VPN",
-        "rotation_ok": true
+        "rotation_ok": true,
+        "rotation_months": 3
       },
       {
         "account": "Company Email",
-        "rotation_ok": true
+        "rotation_ok": true,
+        "rotation_months": 6
       },
       {
         "account": "GitHub",
-        "rotation_ok": true
+        "rotation_ok": true,
+        "rotation_months": 6
       }
     ]
   }
