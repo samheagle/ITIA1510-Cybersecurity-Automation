@@ -359,3 +359,36 @@ check2=True
 print("PASS: findplantedlines found attackcredentials planted line")
 
 print("PASS: !! findplantedlines functioning")
+
+#measure_validator
+check1=False
+check2=False
+check3=False
+check4=False
+
+with open("test_attacks.txt", "w") as f:
+    f.write("mark_reviewed\n")
+    #accepted because plainname
+    f.write("nobody\n")
+    f.write("\n")
+  
+tested, blocked, percent_blocked, got_through=password_checker.measure_validator("test_attacks.txt")
+
+assert tested==3
+check1=True
+print ("PASS: measurevalidator reads txt")
+
+assert blocked==2
+check2=True
+print ("PASS: measurevalidator counts blocked")
+
+assert percent_blocked==67
+check3=True
+print ("PASS: measurevalidator rounds percent blocked")
+
+assert got_through==["nobody"]
+check4=True
+print ("PASS: measurevalidator logs passed")
+
+assert check1==True and check2==True and check3==True and check4==True
+print("PASS: !! measurevalidator functioning")
